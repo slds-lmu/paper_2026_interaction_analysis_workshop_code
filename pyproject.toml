@@ -1,0 +1,47 @@
+[tool.poetry]
+name = "interaction-effects"
+version = "0.1.0"
+description = ""
+authors = ["Anonymous"]
+readme = "README.md"
+
+[tool.poetry.dependencies]
+python = "~3.11"
+matplotlib = "^3.10.1"
+seaborn = "^0.13.2"
+scikit-learn = "1.6.1"
+pygam = "^0.9.1"
+numpy = "1.26.4"
+statsmodels = "^0.14.4"
+pandas = "^2.2.3"
+scipy = "1.11.4"
+arfpy = "^0.1.1"
+effector = "^0.1.6"
+optuna = "^4.4.0"
+xgboost = "^3.0.2"
+ucimlrepo = "^0.0.7"
+jinja2 = "^3.1.6"
+
+[tool.poetry.group.dev.dependencies]
+ipykernel = "^6.29.5"
+
+[tool.poetry.scripts]
+run_experiment = "interaction_effects.experiments.main:main"
+
+[tool.ruff]
+include = ["*.py", "*.pyi", "*.ipynb"]
+line-length = 88
+
+[tool.ruff.lint]
+select = [
+    "E",  # pycodestyle errors
+    "F",  # pyflakes
+    "W",  # pycodestyle warnings
+    "I",  # isort
+    "C4", # flake8-comprehensions
+    "B",  # flake8-bugbear
+]
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
