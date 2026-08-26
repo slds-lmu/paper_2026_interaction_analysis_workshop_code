@@ -573,8 +573,9 @@ vignettes/*.pdf
 # R Environment Variables
 .Renviron
 
-# pkgdown site
-docs/
+# pkgdown site (not used in this project; docs/ holds the project website
+# served by GitHub Pages, so it must stay tracked)
+# docs/
 
 # translation temp files
 po/*~
