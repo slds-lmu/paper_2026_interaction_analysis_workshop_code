@@ -1,16 +1,22 @@
 <!DOCTYPE html>
+<!--
+  SAILS project page.
+  Static single file: HTML + inline CSS + inline JS. Served by GitHub Pages from docs/.
+  Figures live in static/images/ and were converted from paper/images/*.pdf.
+-->
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SAILS</title>
-  <meta name="description" content="Surrogate-based Analysis of Interactions via Local Effect Smooths: detecting, categorizing, and visualizing the functional form of pairwise feature interactions.">
+  <title>SAILS: Surrogate-based Analysis of Interactions via Local Effect Smooths</title>
+  <meta name="description" content="A model-agnostic framework that detects pairwise feature interactions in a black-box model, categorizes their functional form, and visualizes them, all in a single integrated pipeline.">
 
+  <!-- Social preview. og:image MUST be an absolute URL or previews break. -->
   <meta property="og:type" content="website">
-  <meta property="og:title" content="SAILS">
-  <meta property="og:description" content="Surrogate-based Analysis of Interactions via Local Effect Smooths: detecting, categorizing, and visualizing the functional form of pairwise feature interactions.">
+  <meta property="og:title" content="SAILS: Surrogate-based Analysis of Interactions via Local Effect Smooths">
+  <meta property="og:description" content="A model-agnostic framework that detects pairwise feature interactions in a black-box model, categorizes their functional form, and visualizes them, all in a single integrated pipeline.">
   <meta property="og:url" content="https://slds-lmu.github.io/paper_2026_interaction_analysis_workshop_code/">
-  <meta property="og:image" content="https://slds-lmu.github.io/paper_2026_interaction_analysis_workshop_code/static/images/overview_figure_cropped.png">
+  <meta property="og:image" content="https://slds-lmu.github.io/paper_2026_interaction_analysis_workshop_code/static/images/motivational_example_our_method.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="https://slds-lmu.github.io/paper_2026_interaction_analysis_workshop_code/">
 
@@ -19,8 +25,17 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:ital,opsz@0,6..72;1,6..72&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
-  <!-- Runs before first paint so a stored choice never flashes the wrong theme.
-       With nothing stored, no attribute is set and the system setting decides. -->
+  <!-- KaTeX: only the handful of formulas that carry the method. -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+          onload="renderMathInElement(document.body, {delimiters: [
+            {left: '$$', right: '$$', display: true},
+            {left: '\\(', right: '\\)', display: false}
+          ]});"></script>
+
+  <!-- Runs before first paint so a stored theme choice never flashes the wrong
+       theme. With nothing stored, no attribute is set and the system decides. -->
   <script>
     try {
       var t = localStorage.getItem('theme');
@@ -29,53 +44,72 @@
   </script>
 
   <style>
+    /* ---- Theme tokens. Palette follows the SAILS poster: green primary,
+           magenta secondary. Every color goes through a token. ---- */
     :root {
       --bg: #fbfbfa;
       --fg: #1a1a1a;
       --muted: #5b5b5b;
-      --accent: #1f9e87;
-      --accent-dark: #167a68;
-      --accent-soft: rgba(31,158,135,0.12);
+      --accent: #30854c;            /* poster green */
+      --accent-dark: #246439;       /* body links, ~6.9:1 on --bg */
+      --accent-soft: rgba(48, 133, 76, 0.12);
+      --accent2: #a02b93;           /* poster magenta */
+      --accent2-soft: rgba(160, 43, 147, 0.12);
       --border: #e7e7e4;
       --card: #ffffff;
       --code-bg: #1c1d22;
       --code-fg: #e6e6e6;
       --btn-bg: #1a1a1a;
       --btn-fg: #ffffff;
-      --accent-btn: #167a68;   /* white label needs 4.5:1; --accent alone is 3.33:1 */
+      --accent-btn: #246439;        /* carries a white label: ~7.1:1 */
       --fig-bg: #ffffff;
     }
 
-    /* Dark palette, applied in two situations. The declarations must stay identical;
-       edit both blocks together.
-       1. System is dark AND the visitor has not explicitly chosen light. */
+    /* ---- Dark mode, three states ----
+       No stored choice  -> the system setting decides (the initial default).
+       Chose light       -> [data-theme="light"] blocks the media query below.
+       Chose dark        -> [data-theme="dark"] applies even on a light system.
+       The two dark blocks declare identical values; edit them together. */
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) {
         --bg: #14151a;
         --fg: #ececec;
         --muted: #a3a3a3;
-        --accent-dark: #1f9e87;
+        --accent: #4aa468;
+        --accent-dark: #5cb87a;
+        --accent-soft: rgba(92, 184, 122, 0.14);
+        --accent2: #d97ec8;
+        --accent2-soft: rgba(217, 126, 200, 0.14);
         --border: #2c2e36;
         --card: #1b1d24;
         --btn-bg: #ececec;
         --btn-fg: #14151a;
+        /* The light-mode fill is too dark to read as a button on --bg here;
+           this one clears 3:1 on the background and 4.5:1 for its white label. */
+        --accent-btn: #30854c;
         --fig-bg: #f7f7f7;
       }
     }
-    /* 2. Visitor explicitly chose dark, whatever the system says. */
     :root[data-theme="dark"] {
       --bg: #14151a;
       --fg: #ececec;
       --muted: #a3a3a3;
-      --accent-dark: #1f9e87;
+      --accent: #4aa468;
+      --accent-dark: #5cb87a;
+      --accent-soft: rgba(92, 184, 122, 0.14);
+      --accent2: #d97ec8;
+      --accent2-soft: rgba(217, 126, 200, 0.14);
       --border: #2c2e36;
       --card: #1b1d24;
       --btn-bg: #ececec;
       --btn-fg: #14151a;
+      /* The light-mode fill is too dark to read as a button on --bg here;
+         this one clears 3:1 on the background and 4.5:1 for its white label. */
+      --accent-btn: #30854c;
       --fig-bg: #f7f7f7;
     }
 
-    /* Theme toggle */
+    /* ---- Theme toggle ---- */
     .theme-toggle {
       position: fixed; top: 16px; right: 16px; z-index: 50;
       width: 42px; height: 42px; border-radius: 50%;
@@ -109,6 +143,7 @@
     .container { max-width: 1020px; margin: 0 auto; padding: 0 24px; }
     a { color: var(--accent-dark); }
 
+    /* ---- Hero ---- */
     header.hero {
       text-align: center;
       padding: 72px 24px 40px;
@@ -117,16 +152,16 @@
     }
     h1.title {
       font-family: 'Newsreader', Georgia, serif;
-      font-size: clamp(2.4rem, 6vw, 3.6rem);
+      font-size: clamp(2.1rem, 5vw, 3.2rem);
       line-height: 1.1;
       margin: 0 0 10px;
       font-weight: 600;
-      letter-spacing: 0.02em;
     }
+    h1.title .name { color: var(--accent-dark); }
     .subtitle {
       font-size: clamp(1.05rem, 2.3vw, 1.35rem);
       color: var(--muted);
-      max-width: 760px;
+      max-width: 720px;
       margin: 0 auto 28px;
       font-weight: 400;
     }
@@ -134,7 +169,7 @@
     .authors a { text-decoration: none; font-weight: 500; }
     .authors a:hover { text-decoration: underline; }
     .authors sup { color: var(--muted); font-weight: 600; }
-    .affil { color: var(--muted); font-size: 0.88rem; margin: 6px auto 0; max-width: 800px; line-height: 1.5; }
+    .affil { color: var(--muted); font-size: 0.9rem; margin: 6px auto 0; max-width: 760px; }
     .venue { color: var(--muted); font-size: 0.95rem; margin-bottom: 26px; }
 
     .buttons { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
@@ -151,7 +186,19 @@
     .btn.accent { background: var(--accent-btn); border-color: var(--accent-btn); color: #fff; }
     .btn.accent:hover { background: var(--accent); border-color: var(--accent); }
 
-    section { padding: 56px 0; border-bottom: 1px solid var(--border); scroll-margin-top: 24px; }
+    /* ---- Sticky nav ---- */
+    nav.sticky {
+      position: sticky; top: 0; z-index: 20;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    nav.sticky ul { display: flex; gap: 22px; justify-content: center; flex-wrap: wrap; margin: 0; padding: 12px 24px; list-style: none; }
+    nav.sticky a { color: var(--muted); text-decoration: none; font-size: 0.9rem; font-weight: 500; }
+    nav.sticky a:hover { color: var(--accent-dark); }
+
+    /* ---- Sections ---- */
+    section { padding: 56px 0; border-bottom: 1px solid var(--border); scroll-margin-top: 60px; }
     section:last-of-type { border-bottom: none; }
     h2 {
       font-family: 'Newsreader', Georgia, serif;
@@ -159,11 +206,11 @@
       text-align: center; margin: 0 0 28px;
     }
     h3 { font-size: 1.15rem; margin: 26px 0 8px; }
-    .prose { font-size: 1.1rem; max-width: 880px; margin: 0 auto; }
+    .prose { font-size: 1.12rem; max-width: 880px; margin: 0 auto; }
     .prose p { margin: 0 0 16px; }
     .prose p:last-child { margin-bottom: 0; }
-    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.92em; }
 
+    /* ---- Figures ---- */
     figure { margin: 0; }
     figure img {
       width: 100%; height: auto; display: block;
@@ -177,10 +224,24 @@
     figcaption b { color: var(--fg); }
     .fig-sm img { width: auto; max-width: 100%; max-height: 460px; margin: 0 auto; }
 
-    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+    /* Interactive figure. The frame reports its content height, which the script at
+       the end of the document applies; the value here only avoids a jump on load.
+       Deliberately not transitioned: animating the height resizes the frame on every
+       frame of the animation, and each of those resizes makes the embedded plot
+       redraw itself. */
+    .fig-interactive iframe {
+      width: 100%; height: 520px; display: block; border: 1px solid var(--border);
+      border-radius: 12px; background: var(--fig-bg);
+    }
+    @media (max-width: 820px) { .fig-interactive iframe { height: 900px; } }
+    .fig-interactive figcaption .hint { display: block; margin-top: 6px; font-size: 0.88rem; }
+
+    /* ---- Layout helpers ---- */
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: end; }
     .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
     @media (max-width: 720px) { .grid2, .grid3 { grid-template-columns: 1fr; } }
 
+    /* ---- Highlight cards ---- */
     .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
     @media (max-width: 720px) { .cards { grid-template-columns: 1fr; } }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 22px; }
@@ -192,25 +253,75 @@
     .card h3 { margin: 0 0 6px; font-size: 1.05rem; }
     .card p { margin: 0; color: var(--muted); font-size: 0.95rem; }
 
+    /* ---- Capability / visualization-type grid ---- */
     .dims { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
     @media (max-width: 720px) { .dims { grid-template-columns: 1fr; } }
     .dim { border: 1px solid var(--border); border-radius: 12px; padding: 16px; background: var(--card); }
     .dim .letter {
-      font-family: 'Newsreader', serif; font-size: 1.5rem; font-weight: 600;
-      color: var(--accent-dark); line-height: 1.1;
+      font-family: 'Newsreader', serif; font-size: 1.6rem; font-weight: 600;
+      color: var(--accent-dark); line-height: 1;
     }
-    .dim .name { font-weight: 600; font-size: 0.95rem; margin: 6px 0 4px; }
+    .dim .name { font-weight: 600; font-size: 0.95rem; margin: 8px 0 4px; }
     .dim .desc { color: var(--muted); font-size: 0.88rem; }
 
+    /* ---- Capability accordions (the three SAILS capabilities) ----
+       Built on <details>, so they open without JavaScript and stay
+       keyboard-accessible. Collapsed content is still in the DOM, which is
+       what lets KaTeX render the formulas inside on load. */
+    .caps { display: grid; gap: 12px; max-width: 880px; margin: 0 auto; }
+    .cap { border: 1px solid var(--border); border-radius: 12px; background: var(--card); }
+    .cap summary {
+      display: flex; align-items: center; gap: 16px; padding: 16px 20px;
+      cursor: pointer; list-style: none;
+    }
+    .cap summary::-webkit-details-marker { display: none; }
+    .cap summary:hover .cap-name { color: var(--accent-dark); }
+    .cap summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 12px; }
+    .cap-num {
+      flex: none; width: 38px; height: 38px; border-radius: 10px;
+      display: grid; place-items: center;
+      background: var(--accent-soft); color: var(--accent-dark);
+      font-family: 'Newsreader', serif; font-size: 1.2rem; font-weight: 600;
+    }
+    .cap-head { flex: 1; min-width: 0; }
+    .cap-name { display: block; font-weight: 600; font-size: 1.02rem; }
+    .cap-sum { display: block; color: var(--muted); font-size: 0.93rem; line-height: 1.45; }
+    .cap-chev { flex: none; color: var(--muted); font-size: 0.85rem; transition: transform 0.2s ease; }
+    .cap[open] .cap-chev { transform: rotate(180deg); }
+    .cap[open] summary { border-bottom: 1px solid var(--border); }
+    .cap-body { padding: 18px 20px 22px; font-size: 1rem; }
+    .cap-body > p { margin: 0 0 14px; }
+    .cap-body > p:last-child { margin-bottom: 0; }
+    .cap-body b { color: var(--fg); }
+    .viz-case { border-top: 1px solid var(--border); margin-top: 18px; padding-top: 18px; }
+    .viz-case:first-of-type { border-top: none; margin-top: 0; padding-top: 0; }
+    .viz-case p { margin: 0 0 12px; }
+    .viz-case figure img { width: auto; max-width: 100%; max-height: 280px; margin: 0 auto; }
+    .viz-case figcaption { font-size: 0.88rem; }
+    @media (max-width: 720px) {
+      .cap summary { padding: 14px; gap: 12px; }
+      .cap-body { padding: 16px 14px 18px; }
+    }
+
+    /* ---- Pull quote ---- */
     .statement {
-      max-width: 900px; margin: 0 auto 30px; text-align: center;
+      max-width: 880px; margin: 0 auto 30px; text-align: center;
       background: linear-gradient(135deg, var(--accent-soft), transparent);
       border: 1px solid var(--accent); border-radius: 16px; padding: 26px 30px;
       font-family: 'Newsreader', Georgia, serif;
-      font-size: clamp(1.35rem, 3vw, 1.95rem); font-weight: 600; line-height: 1.3;
+      font-size: clamp(1.4rem, 3vw, 2rem); font-weight: 600; line-height: 1.25;
     }
-    .statement .turn { color: var(--accent-dark); }
+    .statement .turn { color: var(--accent2); }
 
+    /* ---- Displayed equations ---- */
+    .eq {
+      max-width: 880px; margin: 18px auto; padding: 14px 18px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      overflow-x: auto; -webkit-overflow-scrolling: touch;
+    }
+    .eq-note { max-width: 880px; margin: -6px auto 0; color: var(--muted); font-size: 0.92rem; text-align: center; }
+
+    /* ---- Tables ---- */
     .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
     table.results {
       border-collapse: collapse; width: 100%; min-width: 560px;
@@ -220,13 +331,34 @@
       padding: 10px 14px; text-align: right; border-bottom: 1px solid var(--border);
     }
     table.results th:first-child, table.results td:first-child { text-align: left; }
-    table.results thead th {
-      font-weight: 600; color: var(--muted); font-size: 0.8rem;
-      text-transform: uppercase; letter-spacing: 0.04em;
-    }
-    table.results td.hit { font-weight: 700; color: var(--accent-dark); }
+    table.results thead th { font-weight: 600; color: var(--muted); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    table.results tbody tr.ours { background: var(--accent-soft); }
+    table.results td.wide, table.results th.wide { text-align: left; }
     .table-note { color: var(--muted); font-size: 0.88rem; margin-top: 10px; text-align: center; }
 
+    /* ---- Callout (the outlook box) ---- */
+    .callout {
+      max-width: 880px; margin: 30px auto 0;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      border-radius: 14px;
+      padding: 20px 24px;
+      font-size: 1.05rem;
+    }
+    .callout-label {
+      display: flex; align-items: center; gap: 9px;
+      color: var(--accent-dark); font-weight: 700;
+      font-size: 0.82rem; letter-spacing: 0.06em; text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .callout p { margin: 0 0 10px; }
+    .callout p:last-child { margin-bottom: 0; }
+    .callout .stay {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 1.3rem; font-weight: 600; color: var(--accent-dark);
+    }
+
+    /* ---- Limitations ---- */
     ul.limits { max-width: 880px; margin: 0 auto; padding-left: 0; list-style: none; }
     ul.limits li { position: relative; padding-left: 30px; margin-bottom: 12px; font-size: 1.02rem; }
     ul.limits li::before {
@@ -234,11 +366,13 @@
       position: absolute; left: 0; top: 2px; color: var(--muted); font-size: 0.9rem;
     }
 
+    /* ---- Code / BibTeX ---- */
     pre {
       background: var(--code-bg); color: var(--code-fg); border-radius: 12px;
       padding: 20px; overflow-x: auto; font-size: 0.86rem; line-height: 1.5; margin: 0;
     }
     code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .prose code, li code, td code { background: var(--accent-soft); color: var(--fg); padding: 1px 5px; border-radius: 5px; font-size: 0.9em; }
     .code-block { position: relative; }
     .copy-btn {
       position: absolute; top: 12px; right: 12px;
@@ -267,10 +401,11 @@
     <i class="fas fa-sun" aria-hidden="true"></i>
   </button>
 
+  <!-- ================================ HERO ================================= -->
   <header class="hero">
     <div class="container">
-      <h1 class="title">S<span style="font-size:0.78em">AILS</span></h1>
-      <p class="subtitle">Surrogate-based Analysis of Interactions via Local Effect Smooths</p>
+      <h1 class="title"><span class="name">SAILS</span>: Surrogate-based Analysis of Interactions via Local Effect Smooths</h1>
+      <p class="subtitle">A model-agnostic framework that detects pairwise feature interactions in a black-box model, categorizes their functional form, and visualizes them, all in a single integrated pipeline.</p>
 
       <p class="authors">
         <a href="https://orcid.org/0009-0002-0392-4308">Timo Hei&szlig;</a><sup>1,2</sup>,
@@ -279,12 +414,12 @@
         <a href="https://orcid.org/0000-0001-5324-5966">Giuseppe Casalicchio</a><sup>1,2,4</sup>
       </p>
       <p class="affil">
-        <sup>1</sup>Department of Statistics, LMU Munich &nbsp;·&nbsp;
-        <sup>2</sup>Munich Center for Machine Learning (MCML) &nbsp;·&nbsp;
-        <sup>3</sup>Leibniz Institute for Prevention Research and Epidemiology, Bremen &nbsp;·&nbsp;
+        <sup>1</sup>Department of Statistics, LMU Munich &nbsp;&nbsp;
+        <sup>2</sup>Munich Center for Machine Learning (MCML) &nbsp;&nbsp;
+        <sup>3</sup>Leibniz Institute for Prevention Research and Epidemiology (BIPS), Bremen &nbsp;&nbsp;
         <sup>4</sup>Center for Advanced Studies (CAS), LMU Munich
       </p>
-      <p class="venue">8th International Workshop on eXplainable Knowledge Discovery in Data Mining (XKDD) at ECML PKDD 2026</p>
+      <p class="venue">XKDD 2026, 8th International Workshop on eXplainable Knowledge Discovery in Data Mining at ECML&nbsp;PKDD&nbsp;2026</p>
 
       <div class="buttons">
         <a class="btn" href="https://arxiv.org/abs/2606.09404"><i class="fas fa-file-lines"></i> Paper</a>
@@ -295,328 +430,403 @@
     </div>
   </header>
 
+  <nav class="sticky">
+    <ul>
+      <li><a href="#summary">Summary</a></li>
+      <li><a href="#highlights">Highlights</a></li>
+      <li><a href="#method">Method</a></li>
+      <li><a href="#results">Results</a></li>
+      <li><a href="#application">Application</a></li>
+      <li><a href="#limitations">Limitations</a></li>
+      <li><a href="#bibtex">Cite</a></li>
+    </ul>
+  </nav>
+
+  <!-- =============================== TEASER ================================ -->
   <section class="teaser" style="border-bottom:none; padding-top:48px;">
     <div class="container">
-      <p class="statement">Interaction methods tell you <em>that</em> two features interact. <span class="turn">S<span style="font-size:0.85em">AILS</span> shows you how.</span></p>
-      <p class="prose" style="text-align:center; margin-bottom:34px;">
-        Existing explanation methods detect and quantify feature interactions, or visualize only restricted
-        interaction types. Take a black-box model that has learned
-        <span class="mono">sin(&pi;x&#8321;x&#8323;)</span> among other effects: a second-order ALE plot does capture
-        that interaction, but as a contour surface that is hard to read. S<span style="font-size:0.85em">AILS</span>
-        instead returns one curve per interval of the feature of interest, and the sine pattern is visible directly.
-      </p>
-      <div class="grid2">
-        <figure>
-          <img src="static/images/motivation_ale2d.png" alt="Second-order ALE contour plot of the interaction between X1 and X3, shown as a colored surface over the two-feature plane">
-          <figcaption><b>Second-order ALE.</b> Captures the interaction, but the contour display is difficult to interpret.</figcaption>
-        </figure>
-        <figure>
-          <img src="static/images/motivational_example_our_method.png" alt="SAILS output: a family of curves showing the interaction effect against X3, one curve per interval of X1, colored purple to yellow, forming a sine pattern that flips sign across intervals">
-          <figcaption><b>S<span style="font-size:0.85em">AILS</span>.</b> One curve per interval of <span class="mono">x&#8321;</span>, colored low to high, recovering the sine shape.</figcaption>
-        </figure>
+      <p class="statement">Some methods tell you <em>which</em> features interact. Others visualize an interaction once you know where to look. <span class="turn">SAILS does both, in one pipeline.</span></p>
+
+      <div class="prose">
+        <p>Detecting interactions and showing what they look like have largely been separate lines of work. The H-statistic and Shapley interaction indices quantify how strong an interaction is, but say nothing about its shape. The methods that do visualize interactions each stop somewhere:</p>
       </div>
+
+      <div class="dims" style="margin-top:22px;">
+        <div class="dim">
+          <div class="name">Two-dimensional feature effects</div>
+          <div class="desc"><a href="https://doi.org/10.1111/rssb.12377">2D-ALE</a> and <a href="https://doi.org/10.1214/aos/1013203451">2D partial dependence</a> plots handle any interaction type, but you must know <em>in advance</em> which pair interacts, and contour surfaces are hard to read.</div>
+        </div>
+        <div class="dim">
+          <div class="name">Regional effects</div>
+          <div class="desc"><a href="https://proceedings.mlr.press/v151/herbinger22a.html">REPID</a> and <a href="https://jmlr.org/papers/v25/23-0699.html">GADGET</a> plot feature effects in subspaces less affected by interactions. That exposes interacting features, not the interaction form, and struggles with continuous interactions.</div>
+        </div>
+        <div class="dim">
+          <div class="name">Integrated approaches</div>
+          <div class="desc">The <a href="https://doi.org/10.1016/j.ipm.2023.103373">closest method</a> that both detects and visualizes interaction forms is limited to product-separable interactions, assumes independent features, and is threshold-sensitive.</div>
+        </div>
+      </div>
+
+      <div class="prose" style="margin-top:26px;">
+        <p>SAILS runs all of this in one pipeline. It finds the interacting features, determines the form of each interaction, and plots that form, for any two-way interaction.</p>
+      </div>
+
+      <figure class="fig-interactive" style="margin-top:36px;">
+        <!-- The interactive figure is generated by notebooks/motivational_example.ipynb
+             via interaction_effects.interactive. It carries its own copy of Plotly, so
+             it is loaded in a frame rather than inlined here. chrome=0 drops its title
+             block and closing note, which the surrounding text already provides. -->
+        <iframe id="sails-figure"
+                src="interactive/motivational_example.html?chrome=0"
+                title="Interactive SAILS visualization of the interaction between x1 and x3"
+                loading="lazy"></iframe>
+        <noscript>
+          <img src="static/images/motivational_example_our_method.png" alt="SAILS general visualization: one curve of the interaction effect against x3 per interval of x1, fanning out from zero at x3 = 0 into sine-shaped curves whose amplitude and sign vary with the x1 interval.">
+        </noscript>
+        <figcaption><b>What SAILS produces.</b> For a black box containing a \(\sin(\pi x_1 x_3)\) interaction, the general visualization draws one curve per interval of \(x_1\), each showing how the interaction effect varies with \(x_3\). The sine shape is directly visible. <span class="hint">Select intervals of \(x_1\) in the list to read them one at a time; the rest stay in the background in gray.</span></figcaption>
+      </figure>
     </div>
   </section>
 
+  <!-- =============================== SUMMARY =============================== -->
   <section id="summary">
     <div class="container">
       <h2>Summary</h2>
       <div class="prose">
-        <p>
-          Feature interactions drive much of the predictive power of machine learning models, yet the
-          eXplainable AI (XAI) toolbox mostly stops at detecting or quantifying them. The H-statistic and
-          Shapley interaction indices say <em>how strongly</em> features interact; regional effect methods such as
-          REPID and GADGET partition the feature space but face limitations with continuous interactions; and
-          second-order ALE plots need to know which pair to look at before they can draw anything.
-        </p>
-        <p>
-          <b>S<span style="font-size:0.85em">AILS</span></b> (Surrogate-based Analysis of Interactions via Local
-          effect Smooths) is a model-agnostic framework that characterizes the <em>functional form</em> of pairwise
-          interactions. It partitions a feature of interest (FOI) into intervals, estimates ALE local effects
-          within each, and fits one interpretable generalized additive model (GAM) surrogate per interval to those
-          local effects. Because fixing the FOI leaves interactions as the only source of variation, the surrogate's
-          smooth terms isolate the interaction components at derivative level.
-        </p>
-        <p>
-          That gives three capabilities from one fit: detecting which features interact with the FOI, categorizing
-          each interaction as linear, product-separable, or non-product-separable, and visualizing it accordingly.
-          Controlled simulations and a real-world power consumption task validate the framework for pairwise
-          interactions, with limitations under strong feature correlations and higher-order interactions.
-        </p>
+        <p><b>SAILS</b> (Surrogate-based Analysis of Interactions via Local Effect Smooths) analyzes the pairwise interactions of a feature of interest (FOI) in any fitted regression model. It partitions the FOI into intervals, estimates ALE local effects there, and fits one interpretable GAM surrogate per interval to those local effects. Because local effects at a fixed FOI value can only vary through interactions involving the FOI, each smooth term of a surrogate isolates one pairwise interaction, on the level of derivatives. From these smooth terms, SAILS derives three integrated capabilities: interaction detection, categorization of the interaction form, and a visualization tailored to that form.</p>
+        <p>In controlled simulations, detection stays reliable under feature correlations and degrades only marginally under higher-order interactions. Categorization separates interaction types perfectly under two-way interactions and independence; the linearity measure is fairly robust, while the product-separability measure suffers under correlations and higher-order terms. All three visualization strategies recover the true interaction forms closely under independence and lose accuracy only gradually under moderate correlations. On a real-world power consumption task, the interactions SAILS recovers match plausible demand patterns.</p>
       </div>
     </div>
   </section>
 
-  <section>
+  <!-- ============================= HIGHLIGHTS ============================== -->
+  <section id="highlights">
     <div class="container">
       <h2>Highlights</h2>
       <div class="cards">
         <div class="card">
           <div class="ico"><i class="fas fa-magnifying-glass-chart"></i></div>
-          <h3>Interaction Detection</h3>
-          <p>An F-test on each smooth term, aggregated across intervals via the harmonic mean p-value and FDR-corrected across features. No prior guess about which pairs interact.</p>
+          <h3>Detecting Relevant Interactions</h3>
+          <p>Each smooth term is tested against the null hypothesis that its basis coefficients vanish. Interval-wise p-values are aggregated with the harmonic mean p-value and corrected, yielding one value per feature to assess the "significance" of its interaction with the FOI.</p>
         </div>
         <div class="card">
-          <div class="ico"><i class="fas fa-shapes"></i></div>
-          <h3>Form, Not Just Strength</h3>
-          <p>Two <span class="mono">R&sup2;</span>-based measures classify each detected interaction as linear, product-separable, or neither &mdash; the step most interaction methods skip entirely.</p>
+          <div class="ico"><i class="fas fa-scale-balanced"></i></div>
+          <h3>Interaction Form, Not Just Strength</h3>
+          <p>Every detected interaction is sorted into one of three forms: linear in the FOI, product-separable, or non-product-separable. Two \(R^2\)-based measures do the sorting, read off the smooth terms and their ratios, with no assumption about which form to expect.</p>
         </div>
         <div class="card">
           <div class="ico"><i class="fas fa-chart-line"></i></div>
-          <h3>Visualization Per Type</h3>
-          <p>A tailored plot for each category, plus an integration-based general visualization that represents any two-way interaction without prior knowledge of its form.</p>
+          <h3>Three Tailored Visualizations</h3>
+          <p>Linear and product-separable interactions each get a single-curve plot showing how the interacting feature affects the interaction. Everything else is recovered by integrating the smooth terms. That general visualization covers any two-way interaction and is easy to understand.</p>
         </div>
         <div class="card">
           <div class="ico"><i class="fas fa-cubes"></i></div>
-          <h3>Model-Agnostic</h3>
-          <p>Everything is computed from local effects of the fitted model, so S<span style="font-size:0.85em">AILS</span> applies to any regression model with a predict interface.</p>
+          <h3>Model-Agnostic and Reproducible</h3>
+          <p>SAILS needs only a fitted regression model and its training data. The Python implementation works with any scikit-learn-compatible model and numerical features, and every experiment in the paper is reproducible from the repository.</p>
         </div>
       </div>
     </div>
   </section>
 
+  <!-- =============================== METHOD ================================ -->
   <section id="method">
     <div class="container">
-      <h2>How It Works</h2>
-
-      <h3>Local Effects Carry the Interaction Signal</h3>
-      <p class="prose">
-        Take <span class="mono">f&#770;(x) = x&#8321;&sup3; + x&#8322; + 0.5&#183;x&#8321;x&#8322;</span>. Its derivative
-        with respect to <span class="mono">x&#8321;</span> is <span class="mono">3x&#8321;&sup2; + 0.5x&#8322;</span>, so
-        once <span class="mono">x&#8321;</span> is fixed, the only remaining variation is
-        <span class="mono">0.5x&#8322;</span> &mdash; the interaction term. The FANOVA decomposition of local effects
-        shows this holds generally: fixing the FOI leaves its interactions as the sole source of variation. In practice
-        S<span style="font-size:0.85em">AILS</span> partitions the FOI into <span class="mono">K</span> intervals and
-        estimates local effects by finite differences normalized by interval width.
-      </p>
-
-      <h3>One GAM Surrogate Per Interval</h3>
-      <p class="prose">
-        For each interval, a GAM is fitted with the remaining features as inputs and the local effects as target.
-        Its smooth terms approximate the partial derivatives of the pairwise FANOVA interaction components, up to
-        centering constants; the intercept absorbs the FOI's main effect. The paper states this as a conjecture
-        grounded in Stone's convergence results for additive models, and validates it empirically rather than
-        proving it. A goodness-of-fit check on the surrogates flags cases where higher-order interactions break the
-        two-way assumption.
-      </p>
-
-      <figure style="margin-top:32px;">
-        <img src="static/images/overview_figure_cropped.png" alt="Overview of the SAILS framework: step 1 computes local effects per interval of the feature of interest, step 2 fits GAM surrogates whose smooth terms capture interaction components, feeding three capabilities: interaction detection via hypothesis tests, categorization via two R-squared measures, and tailored visualization">
-        <figcaption>Two steps, three capabilities. Local effects per interval of the FOI feed GAM surrogates whose smooth terms drive detection, categorization, and visualization.</figcaption>
+      <h2>How SAILS Works</h2>
+      
+      <figure style="margin-top:36px;">
+        <img src="static/images/overview_figure_cropped.png" alt="Overview diagram of the SAILS framework: step 1 computes local effects by partitioning the feature of interest into intervals and taking finite differences; step 2 fits a GAM surrogate per interval; the smooth terms then feed interaction detection via a hypothesis test, interaction form categorization via the linearity and product-separability measures, and three tailored visualizations.">
+        <figcaption>The SAILS pipeline: two steps (compute local effects, fit GAM surrogates) enabling three capabilities (detection, categorization, visualization).</figcaption>
       </figure>
+      
+      <h3>Step 1: Local Effects in Intervals of the Feature of Interest</h3>
+      <p class="prose">The FOI \(X_j\) is partitioned into \(K\) intervals, and for every observation the local effect is estimated by a finite difference across its interval, normalized by the interval width. Local effects are locally decomposable: they depend only on the main effect of the FOI and on the interaction components that involve it. Fixing the FOI therefore leaves interactions as the only source of variation. For \(\hat{f}(\mathbf{x}) = x_1^3 + x_2 + 0.5\,x_1 x_2\), for instance, \(\partial_1 \hat f = 3x_1^2 + 0.5\,x_2\), so at a fixed \(x_1\) all remaining spread comes from the \(0.5\,x_1x_2\) term.</p>
 
-      <h3>Three Interaction Forms</h3>
-      <p class="prose" style="margin-bottom:16px;">
-        The categorization rests on two propositions proved in the paper: an interaction is linear in the FOI exactly
-        when its partial derivative does not depend on the FOI, and product-separable exactly when the ratios of that
-        derivative at a fixed reference value do not depend on the FOI. Both translate into checks on the fitted
-        smooth terms, scored by how well a single curve explains all intervals.
-      </p>
-      <div class="dims">
-        <div class="dim">
-          <div class="letter">Linear</div>
-          <div class="name">R&sup2;<sub>lin</sub> &ge; &tau;</div>
-          <div class="desc">Smooth terms are identical across intervals up to centering. Visualized directly as the univariate factor &phi;<sub>l</sub>.</div>
-        </div>
-        <div class="dim">
-          <div class="letter">Product-separable</div>
-          <div class="name">R&sup2;<sub>prod</sub> &ge; &tau;</div>
-          <div class="desc">Smooth terms share a shape but differ in scale. Visualized via their ratios, recovering &phi;<sub>l</sub> up to a scaling factor.</div>
-        </div>
-        <div class="dim">
-          <div class="letter">Neither</div>
-          <div class="name">General case</div>
-          <div class="desc">Shapes vary across intervals. Integrating the smooth terms over the FOI recovers the interaction surface as one curve per interval.</div>
-        </div>
+      <h3>Step 2: One GAM Surrogate per Interval</h3>
+      <p class="prose">Within each interval \(k\), SAILS fits a generalized additive model with the remaining features as inputs and the local effects as target:</p>
+      <div class="eq">
+        $$\hat s^{(k)}(\mathbf{x}^{(i)}_{-j}) = \hat s^{(k)}_0 + \sum_{l \neq j} \hat s^{(k)}_l\big(x^{(i)}_l\big)$$
       </div>
-      <p class="prose" style="margin-top:16px;">
-        The paper uses <span class="mono">&tau; = 0.9</span> for the categorization threshold and
-        <span class="mono">&alpha; = 0.05</span> for detection, both by analogy with conventional levels rather than
-        derived from theory. The detection value is explicitly framed as a heuristic, not an exact p-value: local
-        effects are computed from the model with no additive noise, so the i.i.d. error assumption behind the F-test
-        does not formally hold.
-      </p>
+      <p class="prose">Assuming the model contains only up to two-way interactions, and building on classical results for additive model components, the paper conjectures that the fitted parts recover the FANOVA derivatives up to centering constants:</p>
+      <div class="eq">
+        $$\hat s^{(k)}_0 \approx \partial_j g_j(\bar z_{k,j}) + c^{(k)}_0, \qquad \hat s^{(k)}_l(x_l) \approx \partial_j g_{jl}(\bar z_{k,j}, x_l) - c^{(k)}_l$$
+      </div>
+      <p class="eq-note">This correspondence is a conjecture, not a theorem. The paper validates it empirically instead of proving it, and reports an in-sample goodness-of-fit check that flags surrogate misspecification from higher-order interactions.</p>
+
+      <h3>The Three Capabilities</h3>
+      <p class="prose">Every smooth term \(\hat s^{(k)}_l\) is thus a picture of one pairwise interaction, at one value of the FOI, on the derivative level. All three capabilities read those terms:</p>
+
+      <div class="caps" style="margin-top:18px;">
+
+        <details class="cap">
+          <summary>
+            <span class="cap-num">i</span>
+            <span class="cap-head">
+              <span class="cap-name">Interaction Detection</span>
+              <span class="cap-sum">Finds which features interact with the feature of interest.</span>
+            </span>
+            <i class="fas fa-chevron-down cap-chev" aria-hidden="true"></i>
+          </summary>
+          <div class="cap-body">
+            <p><b>The test.</b> For every feature \(X_l\) and every interval \(k\), SAILS tests the smooth term against the null hypothesis that all \(D\) of its basis coefficients vanish, \(H_0 : \gamma^{(k)}_{l,1} = \gamma^{(k)}_{l,2} = \cdots = \gamma^{(k)}_{l,D} = 0\). Under i.i.d. Gaussian errors this is an F-test, which returns one p-value \(p^{(k)}_l\) per interval.</p>
+            <p><b>Why the result is a heuristic.</b> The local effects are computed directly from the fitted model with no additive noise term, so the i.i.d. error assumption does not formally hold, and the smooth terms are penalized. The values should therefore be read as a heuristic for interaction significance, not as exact p-values.</p>
+            <p><b>Aggregation and correction.</b> Tests in neighboring intervals of the same feature are dependent, since a strong interaction in one interval makes significance in the next one likely. SAILS combines the interval-wise values with the harmonic mean p-value, which is robust under dependence, then applies a Benjamini-Hochberg false discovery rate correction across features.</p>
+            <p><b>How to read it.</b> One value per feature. Features below a threshold \(\alpha\) are flagged as interacting with the FOI, with \(\alpha = 0.05\) as the default by analogy with conventional significance levels. Use the values as a flag and a ranking, not as calibrated probabilities.</p>
+          </div>
+        </details>
+
+        <details class="cap">
+          <summary>
+            <span class="cap-num">ii</span>
+            <span class="cap-head">
+              <span class="cap-name">Interaction Categorization</span>
+              <span class="cap-sum">Categorizes each detected interaction into: linear in the FOI, product-separable, or non-product-separable.</span>
+            </span>
+            <i class="fas fa-chevron-down cap-chev" aria-hidden="true"></i>
+          </summary>
+          <div class="cap-body">
+            <p><b>The three forms.</b> An interaction \(g_{jl}\) is <b>linear</b> with respect to the FOI \(X_j\) when \(g_{jl}(x_j, x_l) = (x_j - \mathbb{E}[X_j])\,\phi_l(x_l)\), and <b>product-separable</b> when \(g_{jl}(x_j, x_l) = \phi_j(x_j)\,\phi_l(x_l)\), for univariate functions \(\phi_j\) and \(\phi_l\). Linearity is the special case \(\phi_j(x_j) = x_j - \mathbb{E}[X_j]\). Everything that does not factor into a product of two univariate functions is <b>non-product-separable</b>, which is the general case: the effect of \(x_l\) changes shape, and not only scale, as the FOI moves. Interactions such as \(\sin(\pi x_j x_l)\) fall here.</p>
+            <p><b>Linearity, \(R^2_{\text{lin}}\).</b> If an interaction is linear in the FOI, its derivative does not depend on the FOI, so the smooth terms of all intervals coincide. SAILS tests for that: evaluate every smooth term at interval-specific grid points, pool all evaluations, and fit a single penalized spline to them. \(R^2_{\text{lin}}\) is the coefficient of determination of that fit, so it measures how well one curve, independent of the FOI, explains all smooth terms at once.</p>
+            <p><b>Product-separability, \(R^2_{\text{prod}}\).</b> If an interaction is product-separable, the smooth terms share one shape and differ only by a scaling factor, so dividing each by its own value at a fixed reference point \(\tilde{x}^{\text{ref}}_l\) makes them coincide. SAILS reuses the same evaluations, forms those ratios, and fits a single penalized spline to the pooled ratios. \(R^2_{\text{prod}}\) is the coefficient of determination of that fit.</p>
+            <p><b>Non-product-separability.</b> This form has no measure of its own. If a non-product-separable interaction is present, the smooth terms differ in shape across intervals, so neither a single curve nor a single ratio curve can explain them, and both measures come out low. The category is therefore what remains once the other two are ruled out, and it is the one the general visualization exists for.</p>
+            <p><b>How to read them.</b> Compare both against a threshold \(\tau\), for example \(\tau = 0.9\) for 90% explained variance. \(R^2_{\text{lin}} \geq \tau\) means linear in the FOI; \(R^2_{\text{prod}} \geq \tau\) without linearity means product-separable; below both means non-product-separable. 
+            This categorization helps to better understand the interactions and choose
+            appropriate (potentially easier) visualization strategies.</p>
+          </div>
+        </details>
+
+        <details class="cap">
+          <summary>
+            <span class="cap-num">iii</span>
+            <span class="cap-head">
+              <span class="cap-name">Interaction Visualization</span>
+              <span class="cap-sum">Plots the interaction with one of three strategies, chosen by the categorization.</span>
+            </span>
+            <i class="fas fa-chevron-down cap-chev" aria-hidden="true"></i>
+          </summary>
+          <div class="cap-body">
+
+            <div class="viz-case">
+              <p><b>Linear interaction</b>, when \(R^2_{\text{lin}} \geq \tau\). Plot the univariate smoother that \(R^2_{\text{lin}}\) was computed from. It estimates \(\phi_l\), the entire dependence of the interaction on \(x_l\).</p>
+              <figure>
+                <img src="static/images/intuition_linearity_smoother_x2.png" alt="A parabola opening upward, plotted against x2. The dashed reference curve for 2x2 squared and the solid SAILS curve lie on top of each other.">
+                <figcaption>The \(x_1 \times x_2\) interaction of \(\hat f(\mathbf{x}) = 3x_1 + 2x_1x_2^2 + x_1^2\exp(x_3) + \sin(\pi x_1 x_4)\). The SAILS curve recovers the true factor \(2x_2^2\).</figcaption>
+              </figure>
+              <p style="margin-top:14px;">The curve is the full shape of the interaction in \(x_l\). Its contribution to the prediction is that curve multiplied by \((x_j - \mathbb{E}[X_j])\), so it grows in proportion as the FOI moves away from its mean and flips sign on either side of it.</p>
+            </div>
+
+            <div class="viz-case">
+              <p><b>Product-separable interaction</b>, when \(R^2_{\text{prod}} \geq \tau\) but \(R^2_{\text{lin}} &lt; \tau\). Plot the smoother fitted to the ratios. It recovers the shape of \(\phi_l\) up to a scaling that depends on the reference point.</p>
+              <figure>
+                <img src="static/images/intuition_ratio_smoother_x3.png" alt="A downward-sloping curve against x3. A dashed exp(x3) reference rises instead, while a dotted rescaled version of it, minus 1.24 times exp(x3) plus 1.46, lies exactly on the solid SAILS curve.">
+                <figcaption>The \(x_1 \times x_3\) interaction of the same model. The SAILS curve matches \(\exp(x_3)\) only after rescaling, here \(-1.24\exp(x_3) + 1.46\).</figcaption>
+              </figure>
+              <p style="margin-top:14px;">Read the shape, not the axis values. Recovering \(\phi_l\) only up to a factor is not a shortcoming of the estimate: the decomposition \(g_{jl} = \phi_j \phi_l\) is itself not unique, since scaling \(\phi_j\) by any constant \(c\) and \(\phi_l\) by \(1/c\) leaves \(g_{jl}\) unchanged. There is no canonical \(\phi_l\) to recover, and the choice of reference point picks one representative out of that family. The product \(\phi_j(x_j)\,\phi_l(x_l)\), which is what enters the prediction, is unaffected.</p>
+            </div>
+
+            <div class="viz-case">
+              <p><b>Any interaction.</b> The smooth terms approximate the derivative of the interaction with respect to the FOI, so integrating them over the FOI returns the interaction itself, plus univariate functions of the two features that centering removes. SAILS evaluates the smooth terms on a grid of quantiles of \(X_l\), drops grid points outside a term's support so that it never extrapolates, accumulates them across intervals with the trapezoidal rule, and centers the result with respect to both features. This gives one curve of the interaction effect per FOI interval and needs no prior knowledge of the form, so it also covers non-product-separable interactions.</p>
+              <figure>
+                <img src="static/images/motivational_example_our_method.png" alt="One curve of the interaction effect against x3 per interval of x1, fanning out from zero at x3 = 0 into sine-shaped curves whose amplitude and sign vary with the x1 interval.">
+                <figcaption>The general visualization for a model containing \(\sin(\pi x_1 x_3)\), shown interactively at the top of this page. Each curve is one interval of \(x_1\).</figcaption>
+              </figure>
+              <p style="margin-top:14px;">Each curve shows how the interaction effect varies with \(x_l\) at one level of the FOI. Curves are drawn only where their interval has data, which is why they cover a narrower range when the two features are correlated.</p>
+            </div>
+
+          </div>
+        </details>
+
+      </div>
+
     </div>
   </section>
 
+  <!-- =============================== RESULTS =============================== -->
   <section id="results">
     <div class="container">
       <h2>Simulation Results</h2>
-      <div class="prose" style="margin-bottom:32px;">
-        <p>
-          Four settings over nine features drawn uniformly on <span class="mono">[-1, 1]</span>, of which
-          <span class="mono">X&#8327;</span> to <span class="mono">X&#8329;</span> are noise. Setting <b>I</b> has two-way
-          interactions and independent features; <b>II</b> adds correlations up to
-          <span class="mono">&rho; &asymp; 0.85</span>; <b>III</b> adds a linear three-way term; <b>IV</b> adds complex
-          higher-order terms. Each uses 1000 samples and 30 repetitions, with <span class="mono">X&#8321;</span> as FOI
-          and the ground-truth function as an oracle predictor, so results can be compared against a known interaction
-          structure.
-        </p>
-      </div>
 
-      <div class="grid3">
-        <figure class="fig-sm">
-          <img src="static/images/significance_perfect_twoway_indep.png" alt="Boxplots of detection heuristic values for setting I, with green boxes for truly interacting features well below the 0.05 threshold and purple boxes for noise features above it">
-          <figcaption>Setting <b>I</b>: two-way, independent.</figcaption>
-        </figure>
-        <figure class="fig-sm">
-          <img src="static/images/significance_perfect_twoway_corr.png" alt="Boxplots of detection heuristic values for setting II with correlated features, showing the same separation between interacting and noise features">
-          <figcaption>Setting <b>II</b>: correlated features.</figcaption>
-        </figure>
-        <figure class="fig-sm">
-          <img src="static/images/significance_perfect_higher_order_complex.png" alt="Boxplots of detection heuristic values for setting IV with complex higher-order interactions, showing slightly raised values for the weaker interaction and marginally more false positives">
-          <figcaption>Setting <b>IV</b>: higher-order.</figcaption>
-        </figure>
-      </div>
-      <div class="prose" style="margin-top:20px;">
-        <p>
-          <b>Detection holds up across all four settings.</b> Truly interacting features (green) fall below
-          <span class="mono">&alpha; = 0.05</span>, noise features (purple) stay above it. Correlations do not break
-          this, consistent with ALE's conditional perspective &mdash; notably <span class="mono">X&#8327;</span>, a noise
-          feature strongly correlated with the FOI, is still correctly called non-interacting. Higher-order
-          interactions raise values slightly for the weaker interaction <span class="mono">X&#8325;</span> and inflate
-          false positives marginally, which is what surrogate misspecification predicts.
-        </p>
-      </div>
-
-      <div class="grid2" style="margin-top:52px;">
-        <figure class="fig-sm">
-          <img src="static/images/categorization_perfect_twoway_indep_linearity.png" alt="Boxplots of the linearity R-squared measure in setting I, with green boxes for linear interactions near one and orange and pink boxes for non-linear ones near zero">
-          <figcaption>Linearity measure <span class="mono">R&sup2;<sub>lin</sub></span>, setting <b>I</b>.</figcaption>
-        </figure>
-        <figure class="fig-sm">
-          <img src="static/images/categorization_perfect_twoway_indep_product_separability.png" alt="Boxplots of the product-separability R-squared measure in setting I, with green and orange boxes for product-separable interactions near one and pink boxes for non-separable ones lower">
-          <figcaption>Product-separability <span class="mono">R&sup2;<sub>prod</sub></span>, setting <b>I</b>.</figcaption>
-        </figure>
-      </div>
-      <div class="prose" style="margin-top:20px;">
-        <p>
-          <b>Categorization separates the three types perfectly under two-way independence.</b> Beyond that the two
-          measures behave differently: <span class="mono">R&sup2;<sub>lin</sub></span> degrades only modestly under
-          correlations and keeps perfect linear/non-linear discrimination, while
-          <span class="mono">R&sup2;<sub>prod</sub></span> is the fragile one &mdash; under high correlation
-          (<span class="mono">X&#8324;</span>) no reference point lies within the support of all smooth terms, so it
-          cannot be computed at all, and any higher-order interaction degrades it considerably. Both measures err
-          conservatively, rarely claiming linearity or product-separability when it is absent.
-        </p>
-      </div>
-
-      <figure style="margin-top:52px;">
-        <img src="static/images/visualization_main_perfect_twoway_indep_integrated.png" alt="Panels of integrated smooth term curves for interactions of X1 with X2 through X6 in setting I, each panel showing one curve per interval of X1 colored purple to yellow">
-        <figcaption>General visualization via integrated smooth terms, setting <b>I</b>, last repetition. Each curve is one interval of <span class="mono">X&#8321;</span>.</figcaption>
-      </figure>
-      <div class="prose" style="margin-top:20px;">
-        <p>
-          <b>The general visualization recovers the ground-truth interaction shapes.</b>
-          <span class="mono">X&#8321;&times;X&#8322;</span> comes out linear in both features,
-          <span class="mono">X&#8321;&times;X&#8324;</span> shows linear curves that scale quadratically with the FOI,
-          and <span class="mono">X&#8321;&times;X&#8326;</span> reproduces the sine pattern. Under correlation the curves
-          lose support at the edges, which is deliberate &mdash; S<span style="font-size:0.85em">AILS</span> refuses to
-          extrapolate outside the observed joint distribution &mdash; and under higher-order interactions they become
-          mixtures of the two-way and higher-order effects, which the paper argues may still be informative.
-        </p>
-      </div>
-    </div>
-  </section>
-
-  <section id="application">
-    <div class="container">
-      <h2>Application: Power Consumption</h2>
       <div class="prose">
-        <p>
-          <a href="https://archive.ics.uci.edu/dataset/849/power+consumption+of+tetouan+city">Tetouan city, Morocco</a>:
-          52,417 raw observations at ten-minute intervals across 2017, which are aggregated to hourly
-          Zone 1 consumption before modeling &mdash; sums for the target, averages for the features.
-          Roughly the first ten months are training data, the last two months test. A tuned XGBoost reaches
-          <span class="mono">R&sup2; = 0.94</span> on train and <span class="mono">0.92</span> on test. Running
-          S<span style="font-size:0.85em">AILS</span> with total solar radiation
-          (<span class="mono">general_diffuse_flows</span>) as FOI gives an average surrogate in-sample
-          <span class="mono">R&sup2;</span> of <span class="mono">0.96</span>, so the surrogates capture most of the
-          local effect variation.
-        </p>
+        <p>Four settings with nine features \(X_1, \ldots, X_9 \sim U(-1,1)\), of which \(X_7\) to \(X_9\) are noise features. The target is \(Y = f(X) + \varepsilon\) with \(\varepsilon \sim \mathcal{N}(0, \mathrm{Var}[f]/5)\), over 1000 drawn samples. The results below are for the oracle predictor \(\hat f = f\) with \(X_1\) as FOI, across 30 repetitions per setting; the paper additionally reports four fitted ML models in its supplementary material.</p>
       </div>
 
-      <div class="table-wrap" style="margin-top:28px;">
+      <div class="table-wrap" style="margin-top:20px;">
         <table class="results">
           <thead>
-            <tr>
-              <th>Interacting feature</th>
-              <th>approx. p-value</th>
-              <th>Linearity R&sup2;<sub>lin</sub></th>
-              <th>Prod. sep. R&sup2;<sub>prod</sub></th>
-            </tr>
+            <tr><th>Setting</th><th class="wide">Function \(f\)</th><th class="wide">Correlation</th></tr>
           </thead>
           <tbody>
-            <tr><td class="mono">Hour</td><td>1.78 &times; 10<sup>&minus;250</sup></td><td>0.596</td><td>0.271</td></tr>
-            <tr><td class="mono">Temperature</td><td>4.37 &times; 10<sup>&minus;119</sup></td><td>0.191</td><td>0.229</td></tr>
-            <tr><td class="mono">UnixTime</td><td>1.32 &times; 10<sup>&minus;63</sup></td><td>0.174</td><td>0.111</td></tr>
-            <tr><td class="mono">diffuse_flows</td><td>6.19 &times; 10<sup>&minus;32</sup></td><td>0.023</td><td>0.660</td></tr>
-            <tr><td class="mono">Humidity</td><td>1.63 &times; 10<sup>&minus;25</sup></td><td>0.212</td><td>0.273</td></tr>
-            <tr><td class="mono">WindSpeed</td><td>5.55 &times; 10<sup>&minus;10</sup></td><td>0.116</td><td class="hit">0.889</td></tr>
+            <tr>
+              <td><b>I</b></td>
+              <td class="wide">\(f_{\mathbf{I}} = 3x_1 + x_2 + \cdots + x_6 + x_1x_2 + x_1\exp(x_3) + x_1^2x_4 + x_1^2\log(|x_5|+1) + \sin(\pi x_1x_6)\)</td>
+              <td class="wide">\(\rho_{jl} = 0\) for all \(j \neq l\)</td>
+            </tr>
+            <tr>
+              <td><b>II</b></td>
+              <td class="wide">\(f_{\mathbf{II}} = f_{\mathbf{I}}\)</td>
+              <td class="wide">\(\rho_{12} \approx 0.3\), \(\rho_{13} \approx 0.55\), \(\rho_{1\{4,7\}} \approx 0.85\), \(\rho_{1\{5,6,8,9\}} \approx 0\)</td>
+            </tr>
+            <tr>
+              <td><b>III</b></td>
+              <td class="wide">\(f_{\mathbf{III}} = f_{\mathbf{I}} + x_1x_2x_3\)</td>
+              <td class="wide">\(\rho_{jl} = 0\) for all \(j \neq l\)</td>
+            </tr>
+            <tr>
+              <td><b>IV</b></td>
+              <td class="wide">\(f_{\mathbf{IV}} = f_{\mathbf{III}} + \cos(\pi x_1x_2x_4) + x_1^2x_5x_6^2\)</td>
+              <td class="wide">\(\rho_{jl} = 0\) for all \(j \neq l\)</td>
+            </tr>
           </tbody>
         </table>
       </div>
-      <p class="table-note">
-        All features interact with the FOI. No <span class="mono">R&sup2;</span> clears
-        <span class="mono">&tau; = 0.9</span>, so the general visualization applies &mdash; though
-        <span class="mono">WindSpeed</span> at <span class="mono">0.889</span> sits just under the threshold,
-        suggesting a near product-separable form.
-      </p>
+      <p class="table-note">The four simulation settings: two-way and independent (I), two-way and correlated (II), one linear higher-order term (III), and complex higher-order terms (IV). The figures below show Settings I, II, and IV; the paper reports all four.</p>
 
-      <figure style="margin-top:40px;">
-        <img src="static/images/tetouan_foi_general_diffuse_flows.png" alt="Interaction visualizations for six features against total solar radiation as feature of interest, each panel showing curves colored purple for low radiation through yellow for high radiation">
-        <figcaption>Interaction visualization for <span class="mono">general_diffuse_flows</span> as FOI. Each curve is one radiation interval, purple (low) to yellow (high).</figcaption>
+      <h3 style="margin-top:48px;">Detection Separates Interacting From Noise Features</h3>
+      <div class="grid3" style="margin-top:16px;">
+        <figure>
+          <img src="static/images/significance_perfect_twoway_indep.png" alt="Boxplots of the approximate p-value per interacting feature in Setting I. The boxes for x2 to x6 sit flat at zero; the boxes for x7 to x9 spread between roughly 0.05 and 0.4, above the dashed 0.05 line.">
+          <figcaption><b>(a)</b> Setting <b>I</b>.</figcaption>
+        </figure>
+        <figure>
+          <img src="static/images/significance_perfect_twoway_corr.png" alt="The same boxplot for Setting II with correlated features. The interacting features remain at zero and the noise features, including the strongly correlated x7, stay above the dashed threshold.">
+          <figcaption><b>(b)</b> Setting <b>II</b>.</figcaption>
+        </figure>
+        <figure>
+          <img src="static/images/significance_perfect_higher_order_complex.png" alt="The same boxplot for Setting IV with complex higher-order interactions. The interacting features stay low, with a slightly raised box for the weaker x5, and the noise features stay mostly above the threshold.">
+          <figcaption><b>(c)</b> Setting <b>IV</b>.</figcaption>
+        </figure>
+      </div>
+      <div class="prose" style="margin-top:20px;">
+        <p>Truly interacting features (\(X_2\) to \(X_6\)) receive values at essentially zero, while the noise features \(X_7\) to \(X_9\) sit above \(\alpha = 0.05\) with few false positives. Correlations do not break this, consistent with ALE's conditional perspective: \(X_7\), a noise feature strongly correlated with the FOI, is still correctly called non-interacting. Under complex higher-order interactions the weaker \(X_5\) rises somewhat and the false positive rate inflates marginally, which is what surrogate misspecification predicts.</p>
+      </div>
+
+      <h3 style="margin-top:52px;">Categorization Is Accurate Under Two-Way Interactions, and Conservative Elsewhere</h3>
+      <div class="grid3" style="margin-top:16px;">
+        <figure>
+          <img src="static/images/categorization_perfect_twoway_indep_linearity.png" alt="Boxplots of the linearity measure in Setting I. x2 and x3 sit at 1.0, x4 and x5 at 0.0, and x6 at about 0.35.">
+          <figcaption><b>(a)</b> Setting <b>I</b>: \(R^2_{\text{lin}}\).</figcaption>
+        </figure>
+        <figure>
+          <img src="static/images/categorization_perfect_twoway_corr_linearity.png" alt="Boxplots of the linearity measure in Setting II. x2 stays at 1.0 and x3 drops to about 0.93, while x4 rises to about 0.41, x5 stays near 0.0, and x6 sits at about 0.34.">
+          <figcaption><b>(b)</b> Setting <b>II</b>: \(R^2_{\text{lin}}\).</figcaption>
+        </figure>
+        <figure>
+          <img src="static/images/categorization_perfect_higher_order_complex_linearity.png" alt="Boxplots of the linearity measure in Setting IV. The values for the linear interactions drop below 1.0 but remain clearly above those of the non-linear ones.">
+          <figcaption><b>(c)</b> Setting <b>IV</b>: \(R^2_{\text{lin}}\).</figcaption>
+        </figure>
+        <figure>
+          <img src="static/images/categorization_perfect_twoway_indep_product_separability.png" alt="Boxplots of the product-separability measure in Setting I. x2 to x5 sit near 1.0 while x6 sits far lower.">
+          <figcaption><b>(d)</b> Setting <b>I</b>: \(R^2_{\text{prod}}\).</figcaption>
+        </figure>
+        <figure>
+          <img src="static/images/categorization_perfect_twoway_corr_product_separability.png" alt="Boxplots of the product-separability measure in Setting II. x2 and x5 sit at 1.0, x3 drops to about 0.72, x6 sits near 0.13, and the x4 position is empty because the measure could not be computed there.">
+          <figcaption><b>(e)</b> Setting <b>II</b>: \(R^2_{\text{prod}}\).</figcaption>
+        </figure>
+        <figure>
+          <img src="static/images/categorization_perfect_higher_order_complex_product_separability.png" alt="Boxplots of the product-separability measure in Setting IV. All values drop substantially compared with Setting I, including for features not involved in a higher-order term.">
+          <figcaption><b>(f)</b> Setting <b>IV</b>: \(R^2_{\text{prod}}\).</figcaption>
+        </figure>
+      </div>
+      <div class="prose" style="margin-top:20px;">
+        <p>Under two-way interactions and independence, both measures discriminate perfectly: the linear interactions with \(X_2\) and \(X_3\) reach \(R^2_{\text{lin}}\) near one, the product-separable interactions with \(X_2\) to \(X_5\) reach high \(R^2_{\text{prod}}\), and the non-product-separable \(X_6\) stays low on both. Under correlations (Setting <b>II</b>), \(R^2_{\text{lin}}\) degrades only modestly and still separates linear from non-linear at \(\tau = 0.9\), whereas \(R^2_{\text{prod}}\) is more sensitive: the correlated \(X_3\) falls to roughly 0.72 and is no longer called product-separable, and for the strongly correlated \(X_4\) no reference point lies within the support of all smooth terms, so the measure cannot be computed at all. That is the empty position in panel (e).</p>
+        <p>Higher-order interactions hurt the two measures differently. The non-linear higher-order terms of Setting <b>IV</b> degrade \(R^2_{\text{lin}}\), though it stays higher than for genuinely non-linear two-way interactions. \(R^2_{\text{prod}}\) breaks down under any higher-order interaction, even for features not involved in one, because misspecified surrogates no longer keep the shapes consistent across intervals. Both measures err on the safe side: they rarely claim linearity or product-separability where there is none.</p>
+      </div>
+
+      <h3 style="margin-top:52px;">The General Visualization Recovers Interaction Shapes</h3>
+      <figure style="margin-top:16px;">
+        <img src="static/images/visualization_main_perfect_twoway_indep_integrated.png" alt="Three panels for Setting I showing the recovered interaction effect against x2, x4, and x6, with one curve per interval of x1. The x2 curves are straight lines, the x4 curves are straight lines whose slopes scale non-linearly with the interval, and the x6 curves form sine shapes.">
+        <figcaption><b>(a)</b> Setting <b>I</b> (two-way, independent).</figcaption>
+      </figure>
+      <figure style="margin-top:16px;">
+        <img src="static/images/visualization_main_perfect_twoway_corr_integrated.png" alt="The same three panels for Setting II. The curves for the weakly correlated x2 are largely unchanged, while the curves for the strongly correlated x4 cover a visibly narrower range of the x-axis.">
+        <figcaption><b>(b)</b> Setting <b>II</b> (two-way, correlated).</figcaption>
+      </figure>
+      <figure style="margin-top:16px;">
+        <img src="static/images/visualization_main_perfect_higher_order_complex_integrated.png" alt="The same three panels for Setting IV. The curves keep their broad shapes but are less smooth and show additional structure introduced by the higher-order terms.">
+        <figcaption><b>(c)</b> Setting <b>IV</b> (complex higher-order interactions).</figcaption>
       </figure>
       <div class="prose" style="margin-top:20px;">
-        <p>
-          <b>The recovered interactions match plausible demand patterns.</b> For <span class="mono">Hour</span>, high
-          radiation has almost no interaction effect, intermediate radiation is associated with rising evening
-          consumption, and low radiation with raised daytime consumption &mdash; both conditions where artificial
-          lighting is needed. High-radiation curves appear only during daytime hours, which is
-          S<span style="font-size:0.85em">AILS</span> respecting the correlation structure rather than extrapolating.
-          <span class="mono">Temperature</span> shows a synergistic pattern at both ends: low radiation with low
-          temperature (lighting plus heating), high radiation with high temperature (cooling).
-          <span class="mono">UnixTime</span> picks up the seasonal version of the same story.
-        </p>
+        <p>Under independence, the recovered curves match the ground-truth interaction effects closely, and the three interaction types are distinguishable by eye: \(X_1 \times X_2\) is linear in both features, \(X_1 \times X_4\) gives straight lines that scale quadratically with \(X_1\) (product-separable), and \(X_1 \times X_6\) reproduces the sine pattern. Correlations barely matter for the weakly correlated \(X_2\); for the strongly correlated \(X_4\) the interval-specific curves cover less of the feature range, which is deliberate, since SAILS avoids extrapolating, but it also makes the shape harder to pin down. Higher-order interactions introduce artifacts, and the curves become mixtures of the two-way and higher-order effects, which may still carry useful information.</p>
+        <p>The two form-specific strategies behave as their measures do. Linear visualization is near perfect under independence and loses accuracy under correlations, because of the varying centering. Ratio-based visualization recovers the rescaled true form under independence, apart from trouble at the non-smooth point of \(\phi_5\). In Setting <b>IV</b> nothing is categorized as linear or product-separable at all, so neither form-specific plot is produced and the general visualization takes over.</p>
       </div>
     </div>
   </section>
 
-  <section id="limitations">
+  <!-- ============================= APPLICATION ============================= -->
+  <section id="application">
     <div class="container">
-      <h2>Limitations</h2>
-      <ul class="limits">
-        <li>S<span style="font-size:0.85em">AILS</span> currently targets regression; extension to classification via scores or probability outputs is future work.</li>
-        <li>The central conjecture &mdash; that the smooth terms approximate FANOVA partial derivatives &mdash; lacks rigorous guarantees and remains an open problem.</li>
-        <li>The categorization measures are sensitive to feature correlations, <span class="mono">R&sup2;<sub>prod</sub></span> especially, because interval-dependent centering breaks ratio invariance.</li>
-        <li>The GAM surrogate structure assumes at most two-way interactions; higher-order terms cause misspecification artifacts, which the goodness-of-fit check is meant to flag.</li>
-        <li>Extending beyond two-way interactions (for example via GA&sup2;M surrogates), to other local effect methods, and unifying with GADGET for regional effects are open directions.</li>
-      </ul>
+      <h2>Application: Power Consumption in Tetouan</h2>
+
+      <div class="prose">
+        <p>The <a href="https://archive.ics.uci.edu/dataset/849/power+consumption+of+tetouan+city">Tetouan city power consumption dataset</a> records 52,417 ten-minute observations for the year 2017 in Tetouan, Morocco. Aggregated to hourly values, with the first ten months as training data (85%) and the last two as test data (15%), a tuned XGBoost predicts Zone 1 consumption at \(R^2 = 0.94\) on training and \(R^2 = 0.92\) on test data. SAILS is then applied to that model with <code>general_diffuse_flows</code> (total solar radiation) as FOI; the surrogates reach an average in-sample \(R^2\) of 0.96, so they capture most of the local effect variation (which is a useful measure of faithfulness).</p>
+      </div>
+
+      <div class="table-wrap" style="margin-top:24px;">
+        <table class="results">
+          <thead>
+            <tr><th>Interacting feature</th><th>approx. p-value</th><th>Linearity \(R^2_{\text{lin}}\)</th><th>Prod. sep. \(R^2_{\text{prod}}\)</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>Hour</code></td><td>\(1.78 \times 10^{-250}\)</td><td>0.596</td><td>0.271</td></tr>
+            <tr><td><code>Temperature</code></td><td>\(4.37 \times 10^{-119}\)</td><td>0.191</td><td>0.229</td></tr>
+            <tr><td><code>UnixTime</code></td><td>\(1.32 \times 10^{-63}\)</td><td>0.174</td><td>0.111</td></tr>
+            <tr><td><code>diffuse_flows</code></td><td>\(6.19 \times 10^{-32}\)</td><td>0.023</td><td>0.660</td></tr>
+            <tr><td><code>Humidity</code></td><td>\(1.63 \times 10^{-25}\)</td><td>0.212</td><td>0.273</td></tr>
+            <tr><td><code>WindSpeed</code></td><td>\(5.55 \times 10^{-10}\)</td><td>0.116</td><td>0.889</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">Detection and categorization results. Every feature interacts with the FOI; none clears the categorization threshold \(\tau = 0.9\), though <code>WindSpeed</code> comes close to product-separability. The general visualization therefore applies throughout.</p>
+
+      <figure style="margin-top:36px;">
+        <img src="static/images/tetouan_foi_general_diffuse_flows.png" alt="Six panels showing the recovered interaction effect of solar radiation with Hour, Humidity, Temperature, UnixTime, WindSpeed, and diffuse flows. Each panel holds one curve per radiation interval, colored from purple for low to yellow for high radiation. The WindSpeed panel shows near-straight lines of similar shape crossing at one point.">
+        <figcaption>General interaction visualization for <code>general_diffuse_flows</code> as FOI. Each curve is one interval of solar radiation, colored from low (purple) to high (yellow).</figcaption>
+      </figure>
+
+      <div class="prose" style="margin-top:20px;">
+        <p>The recovered patterns line up with plausible demand behavior. For <code>Hour</code>, high radiation has almost no interaction effect, intermediate radiation goes with rising consumption in the evening, and low radiation with higher daytime consumption. Dusk and overcast conditions both call for artificial lighting. High-radiation curves appear only during daytime hours, which shows SAILS respecting the correlation structure instead of extrapolating. <code>Temperature</code> shows a synergistic pattern: low radiation with low temperature raises consumption (lighting plus heating), and so does high radiation with high temperature (cooling). The <code>UnixTime</code> interaction traces the seasons, and the <code>WindSpeed</code> curves indeed share a common shape, consistent with its high product-separability score.</p>
+      </div>
     </div>
   </section>
 
+  <!-- ======================= LIMITATIONS & OUTLOOK ========================= -->
+  <section id="limitations">
+    <div class="container">
+      <h2>Limitations &amp; Outlook</h2>
+      <ul class="limits">
+        <li><b>Regression only.</b> SAILS currently targets regression tasks; extending it to classification through scoring or probability outputs is left for future work.</li>
+        <li><b>The central conjecture is unproven.</b> That the smooth terms approximate the FANOVA partial derivatives is supported by classical results for additive models and validated empirically here, but it lacks rigorous guarantees under penalization, finite samples, and fixed basis dimensions.</li>
+        <li><b>Categorization is sensitive to correlations.</b> Interval-dependent centering constants shift the smooth terms, which disrupts \(R^2_{\text{prod}}\) in particular; for strongly correlated features it may not be computable at all.</li>
+        <li><b>Two-way interactions are assumed.</b> The GAM surrogate structure implies at most two-way interactions. Higher-order terms cause misspecification, visible mainly in \(R^2_{\text{prod}}\) and in less accurate, less smooth visualizations.</li>
+      </ul>
+      <div class="callout">
+        <div class="callout-label"><i class="fas fa-compass" aria-hidden="true"></i> What Comes Next</div>
+        <p>We plan to turn SAILS into a robust implementation that addresses the open issues above, in particular its sensitivity to correlated features, and to extend it to classification tasks and categorical features. The aim is a model-agnostic, easy-to-use pipeline that works in any tabular setting and comes with interactive visualizations.</p>
+        <p class="stay">Stay tuned!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- =============================== CITATION ============================== -->
   <section id="bibtex">
     <div class="container">
       <h2>Cite Us</h2>
       <div class="code-block">
         <button class="copy-btn" type="button" aria-label="Copy BibTeX"><i class="fas fa-copy"></i> Copy</button>
-        <pre><code>@inproceedings{heiss2026sails,
-  title     = {{SAILS}: Surrogate-based Analysis of Interactions
-               via Local Effect Smooths},
-  author    = {Hei{\ss}, Timo and Herbinger, Julia
-               and Bischl, Bernd and Casalicchio, Giuseppe},
-  booktitle = {8th International Workshop on eXplainable Knowledge
-               Discovery in Data Mining (XKDD) at ECML PKDD},
-  year      = {2026},
-  eprint        = {2606.09404},
-  archivePrefix = {arXiv}
+        <pre><code>@article{heiss2026sails,
+  title   = {{SAILS}: Surrogate-based Analysis of Interactions via Local Effect Smooths},
+  author  = {Hei{\ss}, Timo and Herbinger, Julia and Bischl, Bernd and Casalicchio, Giuseppe},
+  journal = {arXiv:2606.09404 [stat.ML]},
+  year    = {2026}
 }</code></pre>
       </div>
     </div>
   </section>
 
   <footer>
-    <p>Code and experiments on <a href="https://github.com/slds-lmu/paper_2026_interaction_analysis_workshop_code">GitHub</a>.</p>
+    <p>
+      <a href="https://arxiv.org/abs/2606.09404">arXiv</a> &nbsp;&middot;&nbsp;
+      <a href="https://github.com/slds-lmu/paper_2026_interaction_analysis_workshop_code">Code</a> &nbsp;&middot;&nbsp;
+      <a href="mailto:timo.heiss@stat.uni-muenchen.de">timo.heiss@stat.uni-muenchen.de</a>
+    </p>
   </footer>
 
   <script>
@@ -640,12 +850,34 @@
         root.setAttribute('data-theme', next);
         try { localStorage.setItem('theme', next); } catch (e) { /* storage blocked */ }
         syncLabel();
+        // The interactive figure lives in a frame and cannot observe this document.
+        var figure = document.getElementById('sails-figure');
+        if (figure && figure.contentWindow) {
+          figure.contentWindow.postMessage({ sailsTheme: next }, '*');
+        }
       });
-      // While following the system, track OS changes live.
       mq.addEventListener('change', function () { if (!root.getAttribute('data-theme')) syncLabel(); });
       syncLabel();
     })();
 
+    // The interactive figure posts its content height, so the frame never clips the
+    // plot nor leaves dead space. Ignored if the message is not from that frame.
+    (function () {
+      var figure = document.getElementById('sails-figure');
+      if (!figure) return;
+      window.addEventListener('message', function (event) {
+        if (!figure.contentWindow || event.source !== figure.contentWindow) return;
+        var height = event.data && event.data.height;
+        if (typeof height !== 'number' || height <= 0) return;
+        // Applying a height resizes the frame, which makes the plot inside redraw and
+        // report again, so ignore anything that is not an actual change.
+        var current = parseFloat(figure.style.height) || 0;
+        if (Math.abs(height - current) < 4) return;
+        figure.style.height = Math.ceil(height) + 'px';
+      });
+    })();
+
+    // Copy buttons: each one copies the <code> inside its own .code-block.
     document.querySelectorAll('.copy-btn').forEach(function (btn) {
       var code = btn.closest('.code-block').querySelector('code');
       btn.addEventListener('click', function () {
