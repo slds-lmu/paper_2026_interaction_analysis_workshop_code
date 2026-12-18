@@ -5,6 +5,8 @@ SAILS is a model-agnostic framework for analyzing pairwise feature interactions 
 It fits interpretable GAM surrogates to ALE local effects per interval of a feature of interest,
 enabling interaction detection, categorization (linear, product-separable, or non-separable), and tailored visualization.
 
+**Project page:** https://slds-lmu.github.io/paper_2026_interaction_analysis_workshop_code/ · **Paper:** [arXiv](https://arxiv.org/abs/2606.09404)
+
 ## Installation & Set up
 
 1.) Clone or fork this repository
